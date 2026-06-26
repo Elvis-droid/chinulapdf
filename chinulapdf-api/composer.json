@@ -1,0 +1,19 @@
+{
+    "name": "chinulapdf/api",
+    "description": "ChinulaPDF - 100% self-hosted PDF API, no third-party keys",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "setasign/fpdi": "^2.3",
+        "tecnickcom/tcpdf": "^6.6",
+        "mpdf/mpdf": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "ChinulaPDF\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChinulaPDF – Free Self-Hosted PDF Tools</title>
+<meta name="description" content="ChinulaPDF – 100% self-hosted PDF tools. No API keys. No third party. Your files stay private.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1628;--navy2:#0d1f3c;--green1:#4efa8c;--teal1:#3ed9c0;
+  --blue1:#4a8fff;--blue2:#7ab3ff;--card-bg:rgba(255,255,255,0.04);
+  --card-border:rgba(78,250,140,0.15);--text:#e8f4ff;--muted:rgba(232,244,255,0.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--navy);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;min-height:100vh;}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:68px;background:rgba(10,22,40,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(78,250,140,0.1);}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo-text{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;background:linear-gradient(135deg,var(--green1),var(--teal1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1px;}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.87rem;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--green1);}
+.nav-cta{background:linear-gradient(135deg,var(--green1),var(--teal1));color:var(--navy)!important;padding:.4rem 1.1rem;border-radius:50px;font-weight:700!important;font-size:.82rem!important;}
+.api-badge{background:rgba(78,250,140,0.1);border:1px solid rgba(78,250,140,0.25);color:var(--green1);font-size:.68rem;font-weight:600;letter-spacing:1.5px;padding:.25rem .65rem;border-radius:50px;text-transform:uppercase;}
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;}
+.hero-logo{width:130px;height:130px;margin-bottom:1.5rem;filter:drop-shadow(0 0 35px rgba(78,250,140,0.4));animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.hero-badge{display:inline-block;background:rgba(78,250,140,0.08);border:1px solid rgba(78,250,140,0.25);color:var(--green1);font-size:.73rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:.32rem .9rem;border-radius:50px;margin-bottom:1.1rem;}
+.hero h1{font-family:'Orbitron',monospace;font-size:clamp(2rem,5.5vw,4rem);font-weight:900;line-height:1.1;letter-spacing:-1px;margin-bottom:1rem;}
+.hero h1 span{background:linear-gradient(135deg,var(--green1),var(--teal1) 50%,var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:1rem;color:var(--muted);max-width:500px;line-height:1.7;margin-bottom:2.2rem;}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+.btn-primary{background:linear-gradient(135deg,var(--green1),var(--teal1));color:var(--navy);font-weight:700;font-size:.9rem;padding:.78rem 1.8rem;border-radius:50px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:transform .2s,box-shadow .2s;box-shadow:0 0 24px rgba(78,250,140,0.28);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(78,250,140,0.42);}
+.btn-ghost{color:var(--text);font-weight:600;font-size:.9rem;padding:.78rem 1.8rem;border-radius:50px;border:1px solid rgba(255,255,255,0.16);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:border-color .2s,background .2s;background:rgba(255,255,255,0.04);}
+.btn-ghost:hover{border-color:var(--green1);background:rgba(78,250,140,0.07);}
+.hero-stats{display:flex;gap:2.5rem;margin-top:3rem;flex-wrap:wrap;justify-content:center;}
+.stat-num{font-family:'Orbitron',monospace;font-size:1.45rem;font-weight:700;color:var(--green1);}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+/* SECTIONS */
+section{position:relative;z-index:1;}
+.section-eyebrow{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--green1);margin-bottom:.65rem;}
+.section-title{font-family:'Orbitron',monospace;font-size:clamp(1.4rem,3vw,2.1rem);font-weight:700;line-height:1.2;margin-bottom:.9rem;}
+.section-sub{color:var(--muted);font-size:.92rem;line-height:1.7;max-width:520px;}
+/* TOOLS */
+#tools{padding:5.5rem 2rem;max-width:1280px;margin:0 auto;}
+.tools-header{text-align:center;margin-bottom:3rem;}
+.tools-filter{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:1.8rem 0 2.8rem;}
+.filter-btn{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted);font-size:.8rem;font-weight:500;padding:.42rem 1rem;border-radius:50px;cursor:pointer;transition:all .2s;}
+.filter-btn:hover,.filter-btn.active{background:rgba(78,250,140,0.1);border-color:var(--green1);color:var(--green1);}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem;}
+.tool-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:1.5rem 1.3rem;cursor:pointer;transition:all .3s;text-decoration:none;display:block;position:relative;overflow:hidden;}
+.tool-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green1),var(--teal1));opacity:0;transition:opacity .3s;}
+.tool-card:hover{transform:translateY(-4px);border-color:rgba(78,250,140,0.3);background:rgba(78,250,140,0.05);box-shadow:0 8px 32px rgba(0,0,0,0.25);}
+.tool-card:hover::before{opacity:1;}
+.tool-icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:.9rem;}
+.tool-name{font-weight:600;font-size:.9rem;margin-bottom:.35rem;}
+.tool-desc{font-size:.77rem;color:var(--muted);line-height:1.5;}
+.tool-badge{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.15rem .4rem;border-radius:4px;margin-top:.4rem;}
+.badge-own{background:rgba(78,250,140,0.15);color:var(--green1);border:1px solid rgba(78,250,140,0.3);}
+.theme-red .tool-icon-wrap{background:rgba(255,80,80,0.13);}
+.theme-orange .tool-icon-wrap{background:rgba(255,160,40,0.13);}
+.theme-yellow .tool-icon-wrap{background:rgba(255,220,40,0.13);}
+.theme-green .tool-icon-wrap{background:rgba(78,250,140,0.13);}
+.theme-teal .tool-icon-wrap{background:rgba(62,217,192,0.13);}
+.theme-blue .tool-icon-wrap{background:rgba(74,143,255,0.13);}
+.theme-purple .tool-icon-wrap{background:rgba(160,100,255,0.13);}
+.theme-pink .tool-icon-wrap{background:rgba(255,80,180,0.13);}
+/* FEATURES */
+#features{padding:5.5rem 2rem;background:rgba(255,255,255,0.014);border-top:1px solid rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.05);}
+.features-inner{max-width:1100px;margin:0 auto;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1.4rem;margin-top:2.8rem;}
+.feature-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:1.6rem;display:flex;gap:.9rem;}
+.feature-icon-wrap{width:44px;height:44px;border-radius:11px;background:rgba(78,250,140,0.1);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.feature-title{font-weight:600;font-size:.9rem;margin-bottom:.35rem;}
+.feature-text{color:var(--muted);font-size:.8rem;line-height:1.6;}
+/* 3D */
+#showcase{padding:5.5rem 2rem;max-width:1100px;margin:0 auto;text-align:center;}
+#showcase-canvas{width:100%;height:360px;border-radius:22px;border:1px solid var(--card-border);margin-top:2.2rem;background:rgba(0,0,0,0.28);cursor:grab;}
+#showcase-canvas:active{cursor:grabbing;}
+.canvas-hint{color:var(--muted);font-size:.76rem;margin-top:.7rem;}
+/* CTA */
+#cta{padding:6.5rem 2rem;text-align:center;position:relative;}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:260px;background:radial-gradient(ellipse,rgba(78,250,140,0.07),transparent 70%);pointer-events:none;}
+#cta h2{font-family:'Orbitron',monospace;font-size:clamp(1.7rem,4vw,2.8rem);font-weight:800;margin-bottom:.9rem;position:relative;}
+#cta p{color:var(--muted);font-size:.95rem;margin-bottom:1.8rem;position:relative;}
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.06);padding:2.2rem 2rem;text-align:center;}
+.footer-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:.9rem;text-decoration:none;}
+.footer-links{display:flex;gap:1.8rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.3rem;}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:.8rem;transition:color .2s;}
+.footer-links a:hover{color:var(--green1);}
+.footer-copy{color:rgba(255,255,255,0.2);font-size:.73rem;}
+/* STATUS DOT */
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4efa8c;margin-right:5px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(5,12,25,0.9);backdrop-filter:blur(12px);align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#0d1f3c;border:1px solid rgba(78,250,140,0.18);border-radius:22px;padding:2.2rem;width:90%;max-width:520px;position:relative;animation:modalIn .28s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto;}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:.9rem;right:.9rem;background:rgba(255,255,255,0.06);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:rgba(255,80,80,0.2);color:#ff5050;}
+.modal-tool-icon{font-size:2.2rem;margin-bottom:.8rem;}
+.modal h2{font-family:'Orbitron',monospace;font-size:1.15rem;margin-bottom:.35rem;}
+.modal-desc{color:var(--muted);font-size:.84rem;margin-bottom:1.3rem;line-height:1.6;}
+.own-label{display:inline-flex;align-items:center;gap:.4rem;background:rgba(78,250,140,0.08);border:1px solid rgba(78,250,140,0.2);color:var(--green1);font-size:.72rem;font-weight:600;padding:.25rem .6rem;border-radius:50px;margin-bottom:1rem;letter-spacing:.5px;}
+/* Drop zone */
+.drop-zone{border:2px dashed rgba(78,250,140,0.28);border-radius:14px;padding:2.2rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(78,250,140,0.025);}
+.drop-zone:hover,.dz-over{border-color:var(--green1)!important;background:rgba(78,250,140,0.065)!important;}
+.dz-icon{font-size:2.2rem;margin-bottom:.65rem;}
+.dz-text{font-weight:600;font-size:.9rem;margin-bottom:.25rem;}
+.dz-sub{color:var(--muted);font-size:.78rem;}
+input[type=file]{display:none;}
+/* Options */
+.opts{margin-top:1rem;display:flex;flex-direction:column;gap:.7rem;}
+.opts label{font-size:.78rem;color:var(--muted);margin-bottom:.2rem;display:block;}
+.opts select,.opts input[type=text],.opts input[type=password],.opts input[type=number]{
+  width:100%;padding:.48rem .75rem;background:#0a1628;color:var(--text);
+  border:1px solid rgba(78,250,140,0.18);border-radius:8px;font-size:.83rem;font-family:'Inter',sans-serif;}
+.opts select:focus,.opts input:focus{outline:none;border-color:var(--green1);}
+/* File list */
+.file-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.9rem;}
+.file-item{display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,0.04);border-radius:8px;padding:.5rem .8rem;font-size:.82rem;}
+.fi-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fi-size{color:var(--muted);font-size:.72rem;}
+.fi-del{cursor:pointer;color:var(--muted);font-size:.9rem;}
+.fi-del:hover{color:#ff5050;}
+/* Error */
+.error-box{background:rgba(255,60,60,0.08);border:1px solid rgba(255,60,60,0.25);border-radius:10px;padding:.7rem 1rem;font-size:.82rem;color:#ff8888;margin-top:.9rem;display:none;line-height:1.5;}
+/* Progress */
+.progress-wrap{display:none;margin-top:1.4rem;}
+.prog-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;}
+.prog-bar{height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green1),var(--teal1));border-radius:3px;width:0%;transition:width .4s ease;}
+/* Buttons */
+.modal-action{margin-top:1.2rem;width:100%;padding:.82rem;border-radius:12px;border:none;background:linear-gradient(135deg,var(--green1),var(--teal1));color:var(--navy);font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s;display:none;}
+.modal-action:hover:not(:disabled){opacity:.88;}
+.modal-action:disabled{opacity:.5;cursor:not-allowed;}
+/* Result */
+.result-section{display:none;text-align:center;margin-top:1.4rem;}
+.result-icon{font-size:2.8rem;margin-bottom:.6rem;}
+.result-msg{font-weight:700;font-size:1rem;margin-bottom:.3rem;}
+.result-sub{color:var(--muted);font-size:.82rem;margin-bottom:1.1rem;}
+.btn-dl{display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,var(--green1),var(--teal1));color:var(--navy);font-weight:700;font-size:.88rem;padding:.68rem 1.5rem;border-radius:50px;text-decoration:none;transition:opacity .2s;}
+.btn-dl:hover{opacity:.87;}
+.btn-again{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.13);color:var(--text);font-size:.82rem;padding:.45rem 1.1rem;border-radius:50px;cursor:pointer;transition:all .2s;margin-top:.7rem;}
+.btn-again:hover{border-color:var(--green1);color:var(--green1);}
+@media(max-width:600px){nav{padding:0 1.2rem;}.nav-links{display:none;}.hero{padding:5rem 1.2rem 3rem;}.hero-stats{gap:1.4rem;}#tools,#features,#showcase{padding:4rem 1.2rem;}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <a href="#" class="nav-logo">
+    <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
+      <defs><linearGradient id="ng" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4efa8c"/><stop offset="100%" stop-color="#3ed9c0"/></linearGradient></defs>
+      <ellipse cx="50" cy="50" rx="42" ry="28" fill="none" stroke="url(#ng)" stroke-width="1.5" opacity=".35" transform="rotate(-20,50,50)"/>
+      <path d="M42 22 C34 37 34 63 42 78" stroke="url(#ng)" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span class="nav-logo-text">ChinulaPDF</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><span class="api-badge"><span class="status-dot"></span>Self-Hosted API</span></li>
+    <li><a href="#tools" class="nav-cta">Start Free</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <svg class="hero-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hg1" x1="20" y1="20" x2="180" y2="180" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4efa8c"/><stop offset="50%" stop-color="#3ed9c0"/><stop offset="100%" stop-color="#7ab3ff"/></linearGradient>
+      <linearGradient id="hg2" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7ab3ff" stop-opacity=".7"/><stop offset="100%" stop-color="#4a8fff" stop-opacity=".3"/></linearGradient>
+    </defs>
+    <ellipse cx="100" cy="100" rx="84" ry="54" fill="none" stroke="url(#hg1)" stroke-width="1.5" opacity=".28" transform="rotate(-20,100,100)"/>
+    <ellipse cx="100" cy="100" rx="68" ry="41" fill="none" stroke="url(#hg2)" stroke-width="1" opacity=".35" transform="rotate(15,100,100)"/>
+    <rect x="18" y="74" width="50" height="4" rx="2" fill="url(#hg1)" opacity=".88"/>
+    <rect x="22" y="83" width="42" height="3.5" rx="1.75" fill="url(#hg1)" opacity=".75"/>
+    <rect x="26" y="91" width="36" height="3" rx="1.5" fill="url(#hg1)" opacity=".62"/>
+    <rect x="30" y="99" width="28" height="3" rx="1.5" fill="url(#hg1)" opacity=".48"/>
+    <rect x="26" y="107" width="36" height="3" rx="1.5" fill="url(#hg1)" opacity=".62"/>
+    <rect x="22" y="115" width="42" height="3.5" rx="1.75" fill="url(#hg1)" opacity=".75"/>
+    <rect x="18" y="124" width="50" height="4" rx="2" fill="url(#hg1)" opacity=".88"/>
+    <rect x="132" y="74" width="50" height="4" rx="2" fill="url(#hg2)" opacity=".72"/>
+    <rect x="136" y="83" width="42" height="3.5" rx="1.75" fill="url(#hg2)" opacity=".62"/>
+    <rect x="140" y="91" width="36" height="3" rx="1.5" fill="url(#hg2)" opacity=".52"/>
+    <rect x="144" y="99" width="28" height="3" rx="1.5" fill="url(#hg2)" opacity=".4"/>
+    <rect x="140" y="107" width="36" height="3" rx="1.5" fill="url(#hg2)" opacity=".52"/>
+    <rect x="136" y="115" width="42" height="3.5" rx="1.75" fill="url(#hg2)" opacity=".62"/>
+    <rect x="132" y="124" width="50" height="4" rx="2" fill="url(#hg2)" opacity=".72"/>
+    <path d="M112 54 C86 65 70 82 70 100 C70 118 86 135 112 146" stroke="url(#hg1)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+    <path d="M112 57 C89 67 73 83 73 100 C73 117 89 133 112 143" stroke="white" stroke-width="2" stroke-linecap="round" fill="none" opacity=".5"/>
+  </svg>
+
+  <div class="hero-badge">🛡 Zero API Keys · 100% Your Server</div>
+  <h1>PDF Tools<br><span>Fully Yours</span></h1>
+  <p>No iLovePDF. No third-party keys. No credits. All PDF processing runs on your own Render.com server using open-source libraries.</p>
+  <div class="hero-btns">
+    <a href="#tools" class="btn-primary">🚀 Use Tools Free</a>
+    <a href="/api/test" target="_blank" class="btn-ghost">🔍 API Status</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10+</div><div class="stat-label">PDF Tools</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">API Keys Needed</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Self-Hosted</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Forever</div></div>
+  </div>
+</section>
+
+<!-- 3D SHOWCASE -->
+<section id="showcase">
+  <div class="section-eyebrow">🌐 Your Own Server</div>
+  <h2 class="section-title">Powered by Open Source</h2>
+  <p class="section-sub" style="margin:0 auto">FPDI · TCPDF · Ghostscript — all running on your Render.com instance.</p>
+  <canvas id="showcase-canvas"></canvas>
+  <p class="canvas-hint">← Drag to rotate →</p>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="tools-header">
+    <div class="section-eyebrow">🛠 All Tools</div>
+    <h2 class="section-title">Pick a Tool. Drop a File.</h2>
+    <p class="section-sub" style="margin:0 auto">Everything runs on your own server. No external calls. No usage limits.</p>
+  </div>
+  <div class="tools-filter">
+    <button class="filter-btn active" onclick="filterTools('all',this)">All</button>
+    <button class="filter-btn" onclick="filterTools('organize',this)">Organize</button>
+    <button class="filter-btn" onclick="filterTools('optimize',this)">Optimize</button>
+    <button class="filter-btn" onclick="filterTools('convert',this)">Convert</button>
+    <button class="filter-btn" onclick="filterTools('edit',this)">Edit</button>
+  </div>
+  <div class="tools-grid" id="tools-grid"></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-inner">
+    <div class="section-eyebrow">✨ Why ChinulaPDF</div>
+    <h2 class="section-title">Built Different</h2>
+    <p class="section-sub">Your own API. Your own server. Zero dependency on anyone.</p>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon-wrap">🔑</div><div><div class="feature-title">Zero API Keys</div><div class="feature-text">No iLovePDF, no Adobe, no Google. Pure open-source PHP libraries power every tool.</div></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">⚡</div><div><div class="feature-title">Lightning Fast</div><div class="feature-text">Direct server-side processing with FPDI and TCPDF. No round-trips to external APIs.</div></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">♾️</div><div><div class="feature-title">No Usage Limits</div><div class="feature-text">No credits. No daily limits. No subscriptions. Process as many files as you want.</div></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🔒</div><div><div class="feature-title">Private by Design</div><div class="feature-text">Your files never leave your server. Temp files auto-deleted after processing.</div></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">💰</div><div><div class="feature-title">Truly Free Forever</div><div class="feature-text">Hosted on Render.com free tier. Open source libraries. Zero ongoing cost.</div></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🌍</div><div><div class="feature-title">Works Everywhere</div><div class="feature-text">Any browser, any device. Mobile and desktop fully supported.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="cta-glow"></div>
+  <h2>Your PDF Server.<br>Your Rules.</h2>
+  <p>Deploy once. Use forever. No keys, no limits, no third party.</p>
+  <a href="#tools" class="btn-primary" style="display:inline-flex">🚀 Start Processing</a>
+</section>
+
+<footer>
+  <a href="#" class="footer-logo">
+    <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+      <path d="M42 22 C34 37 34 63 42 78" stroke="url(#fg2)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <defs><linearGradient id="fg2" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4efa8c"/><stop offset="100%" stop-color="#3ed9c0"/></linearGradient></defs>
+    </svg>
+    <span style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;background:linear-gradient(135deg,#4efa8c,#3ed9c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">ChinulaPDF</span>
+  </a>
+  <div class="footer-links">
+    <a href="#tools">Tools</a><a href="#features">Features</a>
+    <a href="/api/test" target="_blank">API Status</a><a href="/api/health" target="_blank">Health Check</a>
+  </div>
+  <div class="footer-copy">© 2026 ChinulaPDF · Powered by FPDI + TCPDF · 100% Self-Hosted on Render.com · No API keys ever</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tool-icon" id="m-icon">📄</div>
+    <h2 id="m-title">Tool</h2>
+    <p class="modal-desc" id="m-desc">Description</p>
+    <div class="own-label">⚡ Processed on your server · No API keys</div>
+
+    <div id="upload-zone">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('fi').click()">
+        <div class="dz-icon">📁</div>
+        <div class="dz-text">Drop files here or click to browse</div>
+        <div class="dz-sub" id="dz-sub">Supports PDF · Max 50MB</div>
+      </div>
+      <input type="file" id="fi">
+      <div class="file-list" id="file-list"></div>
+      <div class="opts" id="tool-opts"></div>
+      <div class="error-box" id="error-box"></div>
+      <button class="modal-action" id="proc-btn" onclick="doProcess()">Process File →</button>
+    </div>
+
+    <div class="progress-wrap" id="prog-wrap">
+      <div class="prog-labels"><span id="prog-label">Processing on your server...</span><span id="prog-pct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+
+    <div class="result-section" id="result-section">
+      <div class="result-icon">✅</div>
+      <div class="result-msg">Done! Your file is ready.</div>
+      <div class="result-sub" id="result-sub"></div>
+      <br>
+      <a id="dl-link" class="btn-dl" href="#" download>⬇ Download File</a><br>
+      <button class="btn-again" onclick="resetModal()">Process Another File</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── API BASE — points to the same server (Render.com) ──────────────────────
+// When served from Render, '' means same origin. Change if using separate domain.
+const API = '';
+
+// ── Tools config ────────────────────────────────────────────────────────────
+const TOOLS = [
+  {
+    icon:'🔗', name:'Merge PDF', desc:'Combine multiple PDFs into one file',
+    cat:'organize', theme:'theme-blue', endpoint:'/api/merge',
+    accept:'application/pdf', multi:true,
+    options: null
+  },
+  {
+    icon:'✂️', name:'Split PDF', desc:'Split PDF into individual pages as ZIP',
+    cat:'organize', theme:'theme-orange', endpoint:'/api/split',
+    accept:'application/pdf', multi:false,
+    options:`<div><label>Pages to split (blank = all pages)</label><input type="text" id="opt-ranges" placeholder="e.g. 1,3-5,8 or leave blank"></div>`
+  },
+  {
+    icon:'🗜️', name:'Compress PDF', desc:'Reduce file size using server-side compression',
+    cat:'optimize', theme:'theme-green', endpoint:'/api/compress',
+    accept:'application/pdf', multi:false,
+    options:`<div><label>Compression level</label><select id="opt-level"><option value="recommended">Recommended</option><option value="extreme">Extreme (smallest)</option><option value="low">Low (best quality)</option></select></div>`
+  },
+  {
+    icon:'🔄', name:'Rotate PDF', desc:'Rotate all pages by 90, 180 or 270 degrees',
+    cat:'organize', theme:'theme-teal', endpoint:'/api/rotate',
+    accept:'application/pdf', multi:false,
+    options:`<div><label>Rotation angle</label><select id="opt-angle"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° counter-clockwise</option></select></div>`
+  },
+  {
+    icon:'💧', name:'Watermark PDF', desc:'Add custom text watermark to every page',
+    cat:'edit', theme:'theme-teal', endpoint:'/api/watermark',
+    accept:'application/pdf', multi:false,
+    options:`
+      <div><label>Watermark text</label><input type="text" id="opt-text" value="ChinulaPDF" placeholder="Your watermark text"></div>
+      <div><label>Color (hex)</label><input type="text" id="opt-color" value="#4efa8c" placeholder="#4efa8c"></div>
+      <div><label>Opacity (0.1 – 1.0)</label><input type="number" id="opt-opacity" value="0.25" min="0.05" max="1" step="0.05"></div>`
+  },
+  {
+    icon:'🔢', name:'Page Numbers', desc:'Add page numbers to footer of every page',
+    cat:'edit', theme:'theme-pink', endpoint:'/api/pagenumber',
+    accept:'application/pdf', multi:false,
+    options: null
+  },
+  {
+    icon:'🖼️', name:'Image to PDF', desc:'Convert JPG/PNG images into a PDF document',
+    cat:'convert', theme:'theme-orange', endpoint:'/api/image-to-pdf',
+    accept:'image/jpeg,image/png,image/gif,image/bmp,image/webp', multi:true,
+    options: null
+  },
+  {
+    icon:'📸', name:'PDF to JPG', desc:'Convert PDF pages to JPG images (requires Ghostscript)',
+    cat:'convert', theme:'theme-yellow', endpoint:'/api/pdf-to-jpg',
+    accept:'application/pdf', multi:false,
+    options:`<div><label>Image quality DPI</label><select id="opt-dpi"><option value="96">96 DPI (web)</option><option value="150" selected>150 DPI (standard)</option><option value="300">300 DPI (high quality)</option></select></div>`
+  },
+  {
+    icon:'🧮', name:'Extract Pages', desc:'Extract specific page ranges from a PDF',
+    cat:'organize', theme:'theme-yellow', endpoint:'/api/extract',
+    accept:'application/pdf', multi:false,
+    options:`<div><label>Pages to extract (e.g. 1,3-5,8)</label><input type="text" id="opt-ranges" placeholder="1,3-5,8" required></div>`
+  },
+  {
+    icon:'🔁', name:'Repair PDF', desc:'Fix corrupted or damaged PDF files',
+    cat:'optimize', theme:'theme-red', endpoint:'/api/repair',
+    accept:'application/pdf', multi:false,
+    options: null
+  },
+];
+
+function renderTools(list) {
+  document.getElementById('tools-grid').innerHTML = list.map(t => `
+    <a href="#" class="tool-card ${t.theme}" onclick="openTool(${JSON.stringify(JSON.stringify(t))});return false;">
+      <div class="tool-icon-wrap">${t.icon}</div>
+      <div class="tool-name">${t.name}</div>
+      <div class="tool-desc">${t.desc}</div>
+      <span class="tool-badge badge-own">⚡ Self-Hosted</span>
+    </a>`).join('');
+}
+function filterTools(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTools(cat==='all' ? TOOLS : TOOLS.filter(t=>t.cat===cat));
+}
+renderTools(TOOLS);
+
+// ── Modal state ───────────────────────────────────────────────────────────────
+let curTool = null;
+let selFiles = [];
+
+function openTool(tJson) {
+  curTool  = JSON.parse(tJson);
+  selFiles = [];
+  document.getElementById('m-icon').textContent  = curTool.icon;
+  document.getElementById('m-title').textContent = curTool.name;
+  document.getElementById('m-desc').textContent  = curTool.desc;
+  const fi = document.getElementById('fi');
+  fi.accept   = curTool.accept;
+  fi.multiple = !!curTool.multi;
+  document.getElementById('dz-sub').textContent = curTool.multi
+    ? 'Drop multiple files · Max 50MB each'
+    : 'Max 50MB';
+  document.getElementById('tool-opts').innerHTML = curTool.options || '';
+  resetModal(false);
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function resetModal(full=true) {
+  document.getElementById('file-list').innerHTML = '';
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('proc-btn').style.display = 'none';
+  document.getElementById('prog-wrap').style.display = 'none';
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('prog-fill').style.width = '0%';
+  if (full) { selFiles = []; document.getElementById('fi').value = ''; }
+}
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// ── Drag & drop ───────────────────────────────────────────────────────────────
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('dz-over');});
+dz.addEventListener('dragleave', ()=>dz.classList.remove('dz-over'));
+dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('dz-over');handleFiles([...e.dataTransfer.files]);});
+document.getElementById('fi').addEventListener('change', function(){handleFiles([...this.files]);});
+
+function fmtSz(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(1)+'MB';}
+
+function handleFiles(files) {
+  selFiles = files;
+  document.getElementById('file-list').innerHTML = files.map((f,i)=>`
+    <div class="file-item">
+      <span>📄</span>
+      <span class="fi-name">${f.name}</span>
+      <span class="fi-size">${fmtSz(f.size)}</span>
+      <span class="fi-del" onclick="removeFile(${i})">✕</span>
+    </div>`).join('');
+  if (files.length) {
+    const btn = document.getElementById('proc-btn');
+    btn.style.display = 'block';
+    btn.textContent   = `Process ${files.length > 1 ? files.length+' Files' : 'File'} →`;
+    btn.disabled      = false;
+  }
+  document.getElementById('error-box').style.display = 'none';
+}
+function removeFile(i){const a=[...selFiles];a.splice(i,1);handleFiles(a);}
+
+function showError(msg) {
+  const eb = document.getElementById('error-box');
+  eb.innerHTML = '⚠️ ' + msg;
+  eb.style.display = 'block';
+  document.getElementById('prog-wrap').style.display = 'none';
+  const btn = document.getElementById('proc-btn');
+  btn.style.display = 'block';
+  btn.disabled = false;
+  btn.textContent = 'Try Again →';
+}
+
+function setProgress(pct, label) {
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent  = Math.round(pct) + '%';
+  document.getElementById('prog-label').textContent = label;
+}
+
+// ── MAIN PROCESS — sends files directly to our own Render.com API ────────────
+async function doProcess() {
+  if (!selFiles.length) { showError('Please select at least one file.'); return; }
+
+  const btn = document.getElementById('proc-btn');
+  btn.disabled = true;
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('prog-wrap').style.display  = 'block';
+  setProgress(10, 'Uploading to your server...');
+
+  try {
+    const fd = new FormData();
+
+    // Append file(s)
+    if (curTool.multi) {
+      selFiles.forEach(f => fd.append('files[]', f, f.name));
+    } else {
+      fd.append('file', selFiles[0], selFiles[0].name);
+    }
+
+    // Append options from form
+    document.querySelectorAll('#tool-opts [id^="opt-"]').forEach(el => {
+      const key = el.id.replace('opt-', '');
+      if (el.value) fd.append(key, el.value);
+    });
+
+    setProgress(35, 'Processing on your server...');
+
+    // Single direct call to our own API endpoint
+    const res = await fetch(API + curTool.endpoint, {
+      method: 'POST',
+      body:   fd,
+    });
+
+    setProgress(85, 'Preparing download...');
+
+    if (!res.ok) {
+      const j = await res.json().catch(()=>({error:'Server error '+res.status}));
+      throw new Error(j.error || 'Server returned ' + res.status);
+    }
+
+    const blob     = await res.blob();
+    const cd       = res.headers.get('Content-Disposition') || '';
+    const fnMatch  = cd.match(/filename="?([^"]+)"?/i);
+    const filename = fnMatch ? fnMatch[1] : curTool.name.toLowerCase().replace(/ /g,'_') + (blob.type.includes('zip') ? '.zip' : '.pdf');
+
+    setProgress(100, 'Done!');
+    setTimeout(() => {
+      document.getElementById('prog-wrap').style.display   = 'none';
+      document.getElementById('upload-zone').style.display = 'none';
+      const url    = URL.createObjectURL(blob);
+      const dlLink = document.getElementById('dl-link');
+      dlLink.href     = url;
+      dlLink.download = filename;
+      document.getElementById('result-sub').textContent = fmtSz(blob.size) + ' · ' + filename;
+      document.getElementById('result-section').style.display = 'block';
+    }, 350);
+
+  } catch (err) {
+    console.error('[ChinulaPDF]', err);
+    showError(err.message || 'Something went wrong. Make sure the API server is running.');
+  }
+}
+
+/* ── BG ANIMATION ──────────────────────────────────────────────────────────── */
+(function(){
+  const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  function init(){resize();pts=[];for(let i=0;i<110;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:Math.random()*.4+.1,r:Math.random()*1.3+.3});}
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(78,250,140,0.022)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    pts.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      for(let j=i+1;j<pts.length;j++){
+        const d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);
+        if(d<90){ctx.beginPath();ctx.strokeStyle=`rgba(78,250,140,${.05*(1-d/90)})`;ctx.lineWidth=.5;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}
+      }
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(78,250,140,${p.a})`;ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize',init);init();loop();
+})();
+
+/* ── 3D SHOWCASE ────────────────────────────────────────────────────────────── */
+(function(){
+  const cv=document.getElementById('showcase-canvas'),ctx=cv.getContext('2d');
+  let W,H,rot={x:-.26,y:.4},drag=false,last={},auto=true,t=0;
+  function resize(){const r=window.devicePixelRatio||1;W=cv.offsetWidth;H=cv.offsetHeight;cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);}
+  cv.addEventListener('mousedown',e=>{drag=true;auto=false;last={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',()=>drag=false);
+  window.addEventListener('mousemove',e=>{if(!drag)return;rot.y+=(e.clientX-last.x)*.008;rot.x+=(e.clientY-last.y)*.005;last={x:e.clientX,y:e.clientY};});
+  cv.addEventListener('touchstart',e=>{drag=true;auto=false;last={x:e.touches[0].clientX,y:e.touches[0].clientY};e.preventDefault();},{passive:false});
+  window.addEventListener('touchend',()=>drag=false);
+  window.addEventListener('touchmove',e=>{if(!drag)return;rot.y+=(e.touches[0].clientX-last.x)*.008;rot.x+=(e.touches[0].clientY-last.y)*.005;last={x:e.touches[0].clientX,y:e.touches[0].clientY};});
+  function proj(x,y,z){
+    const cx=Math.cos(rot.x),sx=Math.sin(rot.x),cy=Math.cos(rot.y),sy=Math.sin(rot.y);
+    const y2=y*cx-z*sx,z2=y*sx+z*cx,x2=x*cy+z2*sy,z3=-x*sy+z2*cy;
+    const sc=500/(500+z3);return{x:W/2+x2*sc,y:H/2+y2*sc,z:z3,s:sc};
+  }
+  function drawDoc(cx,cy,cz,w,h,d,col,label){
+    const v=[[-w/2,-h/2,-d/2],[w/2,-h/2,-d/2],[w/2,h/2,-d/2],[-w/2,h/2,-d/2],[-w/2,-h/2,d/2],[w/2,-h/2,d/2],[w/2,h/2,d/2],[-w/2,h/2,d/2]];
+    const ps=v.map(([x,y,z])=>proj(x+cx,y+cy,z+cz));
+    [[4,5,6,7,'bb'],[0,1,5,4,'33'],[1,2,6,5,'44']].forEach(([a,b,c,d,sh])=>{
+      ctx.beginPath();ctx.moveTo(ps[a].x,ps[a].y);ctx.lineTo(ps[b].x,ps[b].y);ctx.lineTo(ps[c].x,ps[c].y);ctx.lineTo(ps[d].x,ps[d].y);
+      ctx.closePath();ctx.fillStyle=col+sh;ctx.fill();ctx.strokeStyle='rgba(78,250,140,0.2)';ctx.lineWidth=.7;ctx.stroke();
+    });
+    if(label){
+      const fcx=(ps[4].x+ps[5].x+ps[6].x+ps[7].x)/4,fcy=(ps[4].y+ps[5].y+ps[6].y+ps[7].y)/4;
+      ctx.save();ctx.translate(fcx,fcy);ctx.fillStyle='rgba(255,255,255,0.82)';
+      ctx.font=`${Math.round(9*ps[4].s)}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,0,0);ctx.restore();
+    }
+  }
+  const docs=[{y:62,col:'#4efa8c',label:'merged.pdf'},{y:20,col:'#3ed9c0',label:'compressed.pdf'},{y:-20,col:'#4a8fff',label:'watermarked.pdf'},{y:-62,col:'#a06aff',label:'converted.pdf'}];
+  function loop(){
+    resize();ctx.clearRect(0,0,W,H);
+    if(auto){rot.y+=.005;rot.x=-.22+Math.sin(t*.3)*.07;}
+    t+=.012;
+    [...docs].sort((a,b)=>proj(0,a.y,0).z-proj(0,b.y,0).z).forEach(d=>drawDoc(0,d.y,0,140,102,12,d.col,d.label));
+    for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2+t*.4;const p=proj(Math.cos(a)*185,0,Math.sin(a)*82);ctx.beginPath();ctx.arc(p.x,p.y,2.8*p.s,0,Math.PI*2);ctx.fillStyle=`rgba(78,250,140,${.3*p.s})`;ctx.fill();}
+    requestAnimationFrame(loop);
+  }
+  new ResizeObserver(resize).observe(cv);resize();loop();
+})();
+</script>
+</body>
+</html>

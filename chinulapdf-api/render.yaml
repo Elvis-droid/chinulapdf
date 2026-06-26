@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: chinulapdf
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: production
+    healthCheckPath: /api/health
